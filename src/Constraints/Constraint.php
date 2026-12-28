@@ -101,12 +101,12 @@ class Constraint
     public static function parse(string $constraintString): Constraint
     {
         $constraintString = trim($constraintString);
-        if (empty($constraintString)) {
+        if ('' === $constraintString) {
             return self::default();
         }
 
         $orParts = explode('|', $constraintString);
-        $orParts = array_filter($orParts);
+        $orParts = array_filter($orParts, fn ($part) => '' !== $part);
 
         $comps = array_map(function ($comparator) use ($constraintString) {
             $result = [];
@@ -120,12 +120,12 @@ class Constraint
                 $comparator
             );
 
-            if (empty($escaped)) {
+            if (null === $escaped || '' === $escaped) {
                 return $result;
             }
 
             $escaped = trim($escaped);
-            if (!empty($escaped) && !preg_match(Patterns::VALID_OPERATOR_CONDITION_REGEX, $escaped)) {
+            if ('' !== $escaped && !preg_match(Patterns::VALID_OPERATOR_CONDITION_REGEX, $escaped)) {
                 throw new SemverException(sprintf('Invalid constraint: %s', $constraintString));
             }
 
